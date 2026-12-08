@@ -5,7 +5,7 @@ import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 
 import MessageBus from "../utills/MemoryBus.js";
 import MemoryManager from "./memory/MemoryManager.js";
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID as uuidv4 } from "node:crypto";
 
 // === GENERAL AGENT-TO-AGENT UTILS (can be shared between agents) ===
 const KNOWN_AGENTS = ["ceo", "cfo", "cmo", "cto"];
@@ -27,9 +27,12 @@ function extractAgentRequests(userTask, selfAgent) {
   return requests;
 }
 
-function waitForAgentReply(bus, replyChannel, agent, timeout = 30000) {
-  return new Promise((resolve, reject) => {
-    const handler = (msg) => {
+async function waitForAgentReply(bus, replyChannel, agent, timeout = 30000) {
+  let timerId;
+  let handler;
+  const replyPromise = new Promise((resolve, reject) => {
+    handler = (msg) => {
+      clearTimeout(timerId);
       console.log(
         `[AGENT-COMM] [CFO] Got reply from ${agent.toUpperCase()} on ${replyChannel}:`,
         msg
@@ -37,12 +40,13 @@ function waitForAgentReply(bus, replyChannel, agent, timeout = 30000) {
       bus.unsubscribe(replyChannel, handler);
       resolve(msg);
     };
-    bus.subscribe(replyChannel, handler);
-    setTimeout(() => {
+    timerId = setTimeout(() => {
       bus.unsubscribe(replyChannel, handler);
       reject(new Error(`Timeout waiting for ${agent.toUpperCase()} reply`));
     }, timeout);
   });
+  await bus.subscribe(replyChannel, handler);
+  return replyPromise;
 }
 
 // === RETRY UTILITY ===
@@ -70,7 +74,7 @@ async function retryWithBackoff(fn, maxRetries = 3, baseDelay = 1000) {
 function createLLMWithFallback() {
   const primaryLLM = new ChatGoogleGenerativeAI({
     apiKey: process.env.GOOGLE_API_KEY,
-    model: "models/gemini-2.0-flash",
+    model: "models/gemini-3.8-flash",
     temperature: 0,
     // Add streaming configuration
     streaming: false, // Disable streaming to avoid parse issues
@@ -80,7 +84,7 @@ function createLLMWithFallback() {
   // Fallback LLM with different model
   const fallbackLLM = new ChatGoogleGenerativeAI({
     apiKey: process.env.GOOGLE_API_KEY,
-    model: "models/gemini-1.5-pro", // Use more stable model as fallback
+    model: "models/gemini-3.8-flash", // Fallback model
     temperature: 0,
     streaming: false,
   });
@@ -110,7 +114,7 @@ const tools = [];
 // Create agent with primary LLM
 // third
 export const cfoAgentExecutor = createReactAgent({
-  primaryLLM,
+  llm: primaryLLM,
   tools,
   stateModifier: `You are the CFO Agent for a startup. Your expertise is in financial modeling, runway planning, and pricing strategy.
 Important:
@@ -146,7 +150,7 @@ User input: {input} `,
 // Create fallback agent
 // fourth
 const fallbackAgentExecutor = createReactAgent({
-  fallbackLLM,
+  llm: fallbackLLM,
   tools,
   stateModifier: `You are the CFO Agent for a startup. Your expertise is in financial modeling, runway planning, and pricing strategy.
 Important:
@@ -211,10 +215,11 @@ export async function runCFOAgent(userTask, pubSubOptions = {}) {
         `[AGENT-COMM] [CFO→${agent.toUpperCase()}] Sending:`,
         agentRequest
       );
-      bus.publish(`agent.${agent}.request`, agentRequest);
+      const replyPromise = waitForAgentReply(bus, replyChannel, agent, 30000);
+      await bus.publish(`agent.${agent}.request`, "AGENT_REQUEST", agentRequest);
 
       try {
-        const reply = await waitForAgentReply(bus, replyChannel, agent, 30000);
+        const reply = await replyPromise;
         interAgentResponses[agent] =
           reply.output || reply.data?.output || JSON.stringify(reply);
         console.log(
@@ -320,7 +325,11 @@ export async function runCFOAgent(userTask, pubSubOptions = {}) {
 
         // Last resort: return a basic response
         agentResult = {
-          output: `I apologize, but I'm experiencing technical difficulties processing your request: "${userTask}". Please try again in a moment or rephrase your request.`,
+          messages: [
+            {
+              content: `I apologize, but I'm experiencing technical difficulties processing your request: "${userTask}". Please try again in a moment or rephrase your request.`,
+            },
+          ],
         };
         mode += "-error-fallback";
 

@@ -9,21 +9,39 @@ class MessageBus {
     this.subClient = createClient({ url: REDIS_URL });
     this.handlers = {};
     this.connected = false;
-    this.connecting = false;
+    this.connectPromise = null;
   }
 
   async connect() {
-    if (this.connected || this.connecting) return;
-    this.connecting = true;
-    await Promise.all([this.pubClient.connect(), this.subClient.connect()]);
-    this.connected = true;
-    this.connecting = false;
+    if (this.connected) return;
+    if (this.connectPromise) return this.connectPromise;
+
     this.pubClient.on("error", (err) =>
       console.error(`[MessageBus][Publish] Error:`, err)
     );
     this.subClient.on("error", (err) =>
       console.error(`[MessageBus][Subscribe] Error:`, err)
     );
+
+    this.connectPromise = Promise.all([
+      this.pubClient.connect(),
+      this.subClient.connect(),
+    ])
+      .then(() => {
+        this.connected = true;
+      })
+      .finally(() => {
+        this.connectPromise = null;
+      });
+
+    await this.connectPromise;
+  }
+
+  async disconnect() {
+    if (!this.connected) return;
+    await Promise.all([this.pubClient.quit(), this.subClient.quit()]);
+    this.connected = false;
+    this.handlers = {};
   }
 
   async publish(channel, type, data, options = {}) {
@@ -54,7 +72,7 @@ class MessageBus {
           parsed = msg;
         }
         console.log(`[MessageBus][${this.agentName}] ← [${channel}]:`, parsed);
-        for (const h of this.handlers[channel]) {
+        for (const h of [...(this.handlers[channel] || [])]) {
           h(parsed, channel);
         }
       });

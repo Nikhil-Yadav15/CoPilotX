@@ -1,237 +1,174 @@
-// Simulated AI responses for demo purposes
+// Demo responses used when VITE_GOOGLE_KEY is not configured
 const agentResponses = {
   CEO: {
     responses: [
-      `**Strategic Vision & Market Analysis**
+      `### Strategic Vision & Market Analysis
 
-📈 **Market Opportunity**: This concept addresses a growing trend toward local, sustainable food consumption. The local food market is estimated at $20B+ and growing 8-12% annually.
+**Market Opportunity**
+This concept addresses sustained consumer demand for direct, transparent sourcing. Initial wedge: dense metro areas where convenience and provenance command a clear margin.
 
-🎯 **Target Audience**: 
-• Health-conscious consumers (25-45 years)
-• Environmentally aware families
-• Local food enthusiasts
-• Busy professionals seeking convenient access to fresh produce
+**Target Audience**
+- Health-conscious households (25–45)
+- Environmentally aware families buying weekly staples
+- Busy professionals seeking reliable quality without grocery markup
 
-📊 **Competitive Advantage**:
-• Direct farmer-consumer connection
-• Real-time inventory and pricing
-• Location-based discovery
-• Community building features
+**Competitive Advantage**
+- Direct producer-to-buyer margin capture
+- Real-time inventory and dynamic route batching
+- Verified producer profiles with transparent sourcing metrics
 
-🚀 **Go-to-Market Strategy**:
-1. Partner with 50+ local farmers in 3 pilot cities
-2. Launch with freemium model for consumers, commission for farmers
-3. Focus on organic search and local community marketing
-4. Scale to 10 cities within 18 months
+**Go-to-Market Strategy**
+1. Onboard 50 supply partners across 3 pilot neighborhoods
+2. Launch with zero-fee consumer trial and transparent take-rate for producers
+3. Drive acquisition through local community hubs and recurring referral credits
+4. Expand to 10 metros once unit retention exceeds 60% at 90 days
 
-⚠️ **Key Risks**: Seasonal demand fluctuations, farmer adoption challenges, competition from established players like Farmbox Direct.`,
+**Key Risks**
+Seasonal supply volatility, cold-chain logistics cost, and early marketplace liquidity balance.`,
 
-      `**Vision Refinement & Strategic Positioning**
+      `### Vision Refinement & Strategic Positioning
 
-🌟 **Core Mission**: Democratize access to local, fresh food while empowering small-scale farmers through technology.
+**Core Mission**
+Give independent producers direct distribution economics while giving urban buyers reliable same-day access.
 
-🎯 **Refined Strategy**:
-• Position as the "Uber for local food" - instant discovery and connection
-• Focus on trust and transparency through farmer profiles and certifications
-• Build a community-driven platform with reviews and recommendations
+**Positioning**
+- Lead with freshness guarantees and transparent producer payouts
+- Anchor trust with verified batch dates and customer reviews
+- Convert one-off buyers into weekly recurring baskets
 
-📈 **Revenue Streams**:
-1. Transaction fees (8-12% per sale)
-2. Premium farmer listings and analytics
-3. Subscription boxes for regular customers
-4. Corporate partnerships for employee benefits
+**Revenue Streams**
+1. Marketplace transaction fee (10% take rate)
+2. Featured producer placement and demand analytics
+3. Recurring weekly subscription bundles
+4. B2B office pantry partnerships
 
-🏆 **Success Metrics**:
-• Customer acquisition cost < $25
-• Average order value > $35
-• Monthly retention rate > 60%
-• Farmer satisfaction score > 4.5/5
-
-🔄 **Pivot Considerations**: If direct sales struggle, consider pivoting to a marketplace aggregator model or B2B supply chain optimization.`
-    ]
+**Target Metrics**
+- Customer acquisition cost: < $25
+- Average order value: > $38
+- 30-day repeat purchase rate: > 60%
+- Producer retention: > 90% quarterly`,
+    ],
   },
   CTO: {
     responses: [
-      `**Technical Architecture & Development Plan**
+      `### Technical Architecture & MVP Plan
 
-🏗️ **Tech Stack Recommendation**:
-• **Frontend**: React Native (iOS/Android) + React.js (Web)
-• **Backend**: Node.js + Express.js with PostgreSQL
-• **Infrastructure**: AWS/Vercel for hosting, Stripe for payments
-• **Maps/Location**: Google Maps API + Mapbox for custom features
+**Recommended Stack**
+- **Client**: React (Web) + React Native / Expo (iOS & Android)
+- **API & Workers**: Node.js + TypeScript with PostgreSQL and Redis
+- **Infrastructure**: Managed Postgres, object storage CDN, Stripe Connect for split payouts
 
-📱 **Core Features - MVP (3-4 months)**:
-1. User registration and farmer profiles
-2. Location-based farmer discovery with maps
-3. Product catalog with real-time inventory
-4. In-app messaging between farmers and consumers
-5. Basic payment processing and order management
+**MVP Scope (Weeks 1–12)**
+1. Account auth and verified producer onboarding
+2. Geo-indexed catalog search with real-time stock counts
+3. Cart, scheduled delivery windows, and Stripe Connect checkout
+4. Order state machine with live fulfillment updates
 
-🔧 **Technical Challenges & Solutions**:
-• **Real-time inventory**: WebSocket connections + Redis for caching
-• **Location accuracy**: GPS verification + manual address confirmation
-• **Payment security**: PCI compliance through Stripe Connect
-• **Scalability**: Microservices architecture with API gateway
+**Technical Risks & Mitigations**
+- **Inventory race conditions**: Atomic Postgres stock reservations with short checkout TTL
+- **Route efficiency**: Batch orders by postal zone and time window before dispatch
+- **Payment compliance**: Offload KYC/payouts to Stripe Connect
 
-⏱️ **Development Timeline**:
-• Weeks 1-4: Core backend APIs and database design
-• Weeks 5-8: Mobile app development (farmer + consumer apps)
-• Weeks 9-12: Payment integration and testing
-• Weeks 13-16: Beta testing and performance optimization
+**Security & Reliability**
+Enforce role-based access control, signed webhooks, rate limiting at the edge, and automated daily database backups.`,
 
-🔒 **Security Considerations**: End-to-end encryption for messages, secure API authentication, regular security audits, GDPR compliance for user data.`,
+      `### Phase 2 Architecture & Scaling Strategy
 
-      `**Advanced Technical Features & Scaling Strategy**
+**Platform Evolution**
+- **Demand forecasting**: Time-series inventory alerts for supply partners
+- **Search & ranking**: Hybrid geo + semantic filtering for seasonal discovery
+- **Observability**: OpenTelemetry tracing, structured logs, and P95 latency alerts
 
-🚀 **Phase 2 Technical Enhancements**:
-• **AI/ML Integration**: Recommendation engine for personalized product suggestions
-• **IoT Integration**: Smart sensors for real-time crop monitoring
-• **Blockchain**: Supply chain transparency and farmer verification
-• **AR Features**: Virtual farm tours and product visualization
+**Performance Baseline**
+- Edge-cached catalog pages and responsive image sizing (\`srcset\` / WebP)
+- Indexed spatial queries (PostGIS) for sub-50ms radius lookups
+- Idempotent background job queues for notifications and payouts
 
-⚡ **Performance Optimization**:
-• CDN implementation for image delivery
-• Database optimization with proper indexing
-• Caching strategies for frequently accessed data
-• Progressive Web App (PWA) for better mobile experience
-
-🔄 **Integration Opportunities**:
-• Weather APIs for harvest predictions
-• Nutrition databases for detailed product information
-• Social media APIs for community features
-• Calendar integration for delivery scheduling
-
-📊 **Analytics & Monitoring**:
-• User behavior tracking with privacy compliance
-• Real-time performance monitoring
-• A/B testing framework for feature optimization
-• Automated error reporting and alerting
-
-🛡️ **Data Architecture**: Implement data lakes for analytics, ensure CCPA/GDPR compliance, backup strategies, and disaster recovery plans.`
-    ]
+**Data Governance**
+Maintain strict PII isolation, audit logs for financial mutations, and GDPR/CCPA export and deletion endpoints.`,
+    ],
   },
   CMO: {
     responses: [
-      `**Marketing Strategy & Brand Positioning**
+      `### Marketing Strategy & Positioning
 
-🎨 **Brand Identity**:
-• **Brand Promise**: "Fresh, Local, Direct" - connecting communities through food
-• **Voice**: Authentic, sustainable, community-focused
-• **Visual Identity**: Earth tones, farm-fresh imagery, clean modern design
-• **Tagline**: "From Farm to Your Table, Directly"
+**Brand Identity**
+- **Promise**: Direct from independent producers, delivered the same day
+- **Tone**: Concrete, transparent, grounded — zero exaggerated claims
+- **Tagline**: Know where your order comes from
 
-📱 **Digital Marketing Strategy**:
-1. **Content Marketing**: Farm stories, seasonal recipes, sustainability tips
-2. **Social Media**: Instagram (visual food content), TikTok (farm tours), Facebook (community groups)
-3. **SEO/SEM**: Target "local farmers market", "organic food near me", "farm fresh delivery"
-4. **Email Marketing**: Weekly newsletters with seasonal produce highlights
+**Acquisition Channels**
+1. **Local SEO**: Landing pages per neighborhood and seasonal category
+2. **Creator & Chef Partnerships**: Weekly recipe drops using live platform inventory
+3. **Neighborhood Sampling**: QR-tracked weekend pop-ups with first-order credit
+4. **Lifecycle Email**: Harvest availability alerts and smart reorder reminders
 
-🤝 **Partnership Marketing**:
-• Local food bloggers and influencers
-• Sustainability advocates and environmental groups
-• Cooking schools and culinary institutes
-• Corporate wellness programs
+**Launch Campaign**
+- Highlight 10 founding producers with short origin profiles
+- Give $15 / Get $15 two-sided referral loop unlocked after first delivery
+- Publish weekly price-and-freshness comparison breakdowns`,
 
-📈 **Launch Campaign - "Know Your Farmer"**:
-• Feature farmer stories and behind-the-scenes content
-• User-generated content contests (#MyLocalHarvest)
-• Free trials for first 1000 users
-• Referral program: Give $10, Get $10
+      `### Growth Loops & Retention Plan
 
-🎯 **Customer Acquisition Channels**:
-1. Local farmers markets (in-person demos)
-2. Google Ads targeting local food searches
-3. Facebook/Instagram ads in target demographics
-4. Community event sponsorships`,
+**Retention Mechanics**
+- One-click weekly basket templates based on past orders
+- Predictable delivery-day reminders via SMS/push
+- Early access to limited-batch seasonal drops for subscribers
 
-      `**Growth Marketing & Community Building**
+**Referral & Community**
+- Neighborhood group-buy thresholds that waive delivery fees
+- Verified buyer reviews tied to completed orders
+- Producer spotlight newsletters driving organic word-of-mouth
 
-🚀 **Viral Growth Strategies**:
-• **Referral Program**: Gamified sharing with seasonal rewards
-• **Social Proof**: Customer reviews and farmer testimonials
-• **Community Challenges**: "Local Food Week" participation tracking
-• **User Generated Content**: Recipe contests using platform ingredients
-
-📊 **Marketing Automation**:
-• Abandoned cart recovery emails
-• Seasonal produce recommendations
-• Birthday/anniversary discounts
-• Loyalty program with progressive rewards
-
-🎪 **Event Marketing**:
-• Pop-up farmers markets in urban areas
-• "Meet Your Farmer" dinner events
-• Cooking classes featuring platform farmers
-• Sustainability workshops and food education
-
-📱 **Retention Strategy**:
-• Personalized meal planning based on available produce
-• Subscription boxes for regular customers
-• Exclusive access to rare/specialty items
-• VIP customer early access to new farmers/products
-
-🌱 **Community Building**: Create local food communities, seasonal challenges, farmer spotlight series, and educational content about sustainable agriculture.`
-    ]
+**Measurement**
+Track payback period by channel, Week-4 cohort retention, and referral k-factor weekly.`,
+    ],
   },
   CFO: {
     responses: [
-      `**Financial Projections & Business Model**
+      `### Financial Model & Unit Economics
 
-💰 **Revenue Model**:
-• **Primary**: 10% commission on all transactions
-• **Secondary**: Premium farmer listings ($50-200/month)
-• **Tertiary**: Subscription boxes ($30-80/month per customer)
+**Revenue Architecture**
+- **Primary**: 10% transaction take rate on gross merchandise value
+- **Secondary**: Producer SaaS tier ($79/mo) for inventory & demand forecasting
+- **Tertiary**: Recurring delivery membership ($12/mo)
 
-📊 **Financial Projections (Year 1)**:
-• **Q1**: 500 active users, $15K monthly revenue
-• **Q2**: 2,000 users, $60K monthly revenue  
-• **Q3**: 5,000 users, $150K monthly revenue
-• **Q4**: 10,000 users, $300K monthly revenue
-• **Year 1 Total**: ~$1.2M revenue
+**Year 1 Projections**
 
-💵 **Startup Costs**:
-• **Development**: $150K (team + infrastructure)
-• **Marketing**: $100K (launch campaigns + partnerships)
-• **Operations**: $50K (legal, compliance, admin)
-• **Working Capital**: $75K
-• **Total**: $375K initial funding needed
+| Quarter | Active Users | Monthly Revenue |
+| :--- | :--- | :--- |
+| Q1 | 500 | $15,000 |
+| Q2 | 2,000 | $60,000 |
+| Q3 | 5,000 | $150,000 |
+| Q4 | 10,000 | $300,000 |
 
-📈 **Unit Economics**:
-• Average Order Value: $45
-• Customer Acquisition Cost: $25
-• Customer Lifetime Value: $180 (36 months)
-• Monthly Churn Rate: 8%
-• Gross Margin: 68% (after payment processing)
+**Initial Capital Allocation ($375K)**
+- Product & Engineering: $150K
+- Go-to-Market & Supply Onboarding: $100K
+- Operations, Legal & Compliance: $50K
+- Working Capital Reserve: $75K
 
-⚖️ **Key Financial Risks**: Seasonal demand variations, payment processing delays, farmer payment terms, competition pressure on commission rates.`,
+**Unit Economics**
+- Average Order Value: $45
+- Blended CAC: $25
+- 36-Month LTV: $180 (LTV:CAC = 7.2x)
+- Gross Margin (net of processing): 68%`,
 
-      `**Investment Strategy & Financial Planning**
+      `### Capital Strategy & Financial Controls
 
-🏦 **Funding Strategy**:
-• **Seed Round**: $500K (18-month runway)
-• **Series A**: $2M (scale to 5 cities)
-• **Series B**: $8M (national expansion)
+**Funding Roadmap**
+- **Pre-Seed / Seed**: $500K for 18 months of runway across 3 pilot zones
+- **Series A**: $2.5M upon proving positive contribution margin per delivery zone
 
-📊 **Financial Controls**:
-• Monthly budget reviews and variance analysis
-• Cash flow forecasting (13-week rolling)
-• KPI dashboard tracking (CAC, LTV, churn)
-• Monthly investor reporting
+**Operating Discipline**
+- 13-week rolling cash-flow forecast updated weekly
+- Strict contribution-margin gate before launching new delivery zones
+- Automated ledger reconciliation with Stripe Connect payouts
 
-💡 **Cost Optimization**:
-• Automated payment processing to reduce manual work
-• Dynamic pricing based on demand/supply
-• Efficient logistics routing to minimize delivery costs
-• Seasonal staffing adjustments
-
-🎯 **Profitability Path**:
-• Break-even at 8,000 monthly active users
-• EBITDA positive by Month 18
-• 25% net margin target by Year 3
-
-💳 **Financial Infrastructure**: Multi-bank setup for cash management, insurance coverage for liability and cyber security, accounting software integration, and tax optimization strategies.`
-    ]
-  }
+**Path to Break-Even**
+Contribution-positive at ~3,200 weekly orders; company EBITDA break-even targeted at ~8,000 monthly active buyers.`,
+    ],
+  },
 };
 
 // async function runSupervisor(idea) {
@@ -257,13 +194,6 @@ const agentResponses = {
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 import { createReactAgent } from "@langchain/langgraph/prebuilt";
 
-// Cache agents to avoid re-creating them repeatedly
-const llm = new ChatGoogleGenerativeAI({
-    apiKey: import.meta.env.VITE_GOOGLE_KEY,
-    model: "models/gemini-2.0-flash",
-    temperature: 0,
-  });
-
 const agentPrompts = {
   CEO: `You are the CEO of a startup. Provide strategic vision, market opportunity, go-to-market strategy, and key risks.`,
   CTO: `You are the CTO of a startup. Describe the tech stack, MVP roadmap, scaling strategy, and security architecture.`,
@@ -272,10 +202,37 @@ const agentPrompts = {
 };
 
 const agentCache = {};
+const REQUEST_TIMEOUT_MS = 15000;
 
-export const simulateAgentResponse = async (agent, idea) => {
-  if (!agentCache[agent]) {
-    agentCache[agent] = await createReactAgent({
+const getModelCandidates = () => {
+  const customModel = import.meta.env.VITE_GEMINI_MODEL?.trim();
+  const defaults = ["models/gemini-3.8-flash", "models/gemini-3.5-flash-lite"];
+  return customModel ? [customModel, ...defaults.filter((m) => m !== customModel)] : defaults;
+};
+
+const getFallbackResponse = (agent, idea, reason) => {
+  return new Promise((resolve) => {
+    const delay = Math.random() * 1200 + 600;
+    setTimeout(() => {
+      const options = agentResponses[agent]?.responses || [
+        `${agent} analysis for: ${idea}`,
+      ];
+      const pick = options[Math.floor(Math.random() * options.length)];
+      console.info(`[CoPilotX][${agent}] Output source: SIMULATED (${reason})`);
+      resolve({ content: pick, source: "simulated" });
+    }, delay);
+  });
+};
+
+const invokeWithModel = async (agent, idea, model, apiKey) => {
+  const cacheKey = `${agent}:${model}`;
+  if (!agentCache[cacheKey]) {
+    const llm = new ChatGoogleGenerativeAI({
+      apiKey,
+      model,
+      maxRetries: 0,
+    });
+    agentCache[cacheKey] = await createReactAgent({
       llm,
       tools: [],
       name: agent,
@@ -283,26 +240,50 @@ export const simulateAgentResponse = async (agent, idea) => {
     });
   }
 
-  const executor = agentCache[agent];
+  const executor = agentCache[cacheKey];
+  const result = await Promise.race([
+    executor.invoke({
+      messages: [{ role: "user", content: idea }],
+    }),
+    new Promise((_, reject) =>
+      setTimeout(
+        () => reject(new Error(`${model} timed out after ${REQUEST_TIMEOUT_MS / 1000}s`)),
+        REQUEST_TIMEOUT_MS
+      )
+    ),
+  ]);
 
-  const result = await executor.invoke({
-    messages: [{ role: "user", content: idea }],
-  });
-
-  const content = result.messages.at(-1).content;
-  return content || `${agent} has no response.`;
+  return result.messages.at(-1)?.content;
 };
 
+export const generateAgentBrief = async (agent, idea) => {
+  const apiKey = import.meta.env.VITE_GOOGLE_KEY;
+  if (!apiKey) {
+    return getFallbackResponse(agent, idea, "VITE_GOOGLE_KEY not set");
+  }
 
-// export const simulateAgentResponse = (agent, idea) => {
-//   return new Promise((resolve) => {
-//     // Simulate API delay
-//     const delay = Math.random() * 2000 + 1000; // 1-3 seconds
-    
-//     setTimeout(() => {
-//       const responses = agentResponses[agent]?.responses || [`${agent} analysis for: ${idea}`];
-//       const randomResponse = responses[Math.floor(Math.random() * responses.length)];
-//       resolve(randomResponse);
-//     }, delay);
-//   });
-// };
+  const models = getModelCandidates();
+  let lastError;
+
+  for (const model of models) {
+    try {
+      const content = await invokeWithModel(agent, idea, model, apiKey);
+      console.info(`[CoPilotX][${agent}] Output source: AI (${model})`);
+      return {
+        content: content || `${agent} has no response.`,
+        source: "ai",
+        model,
+      };
+    } catch (error) {
+      lastError = error;
+      console.warn(`[CoPilotX][${agent}] ${model} failed (${error.message}), trying next fallback...`);
+    }
+  }
+
+  return getFallbackResponse(agent, idea, `All AI models failed: ${lastError?.message}`);
+};
+
+export const simulateAgentResponse = async (agent, idea) => {
+  const { content } = await generateAgentBrief(agent, idea);
+  return content;
+};

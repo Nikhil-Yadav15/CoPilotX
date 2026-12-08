@@ -21,10 +21,13 @@ export const generateMermaidImageTool = tool(
         fs.mkdirSync(outputDir, { recursive: true });
       }
 
+      // Sanitize filename to prevent path traversal or shell issues
+      const safeFilename = path.basename(filename).replace(/[^a-zA-Z0-9_-]/g, "-") || "diagram";
+
       // Create temporary mermaid file
-      const tempMmdFile = path.join(outputDir, `${filename}.mmd`);
-      const outputPngFile = path.join(outputDir, `${filename}.png`);
-      const outputSvgFile = path.join(outputDir, `${filename}.svg`);
+      const tempMmdFile = path.join(outputDir, `${safeFilename}.mmd`);
+      const outputPngFile = path.join(outputDir, `${safeFilename}.png`);
+      const outputSvgFile = path.join(outputDir, `${safeFilename}.svg`);
 
       // Add title if provided
       const fullMermaidContent = title 
@@ -79,9 +82,7 @@ Note: Visual rendering failed, but syntax is saved.
         fs.unlinkSync(tempMmdFile);
       }
 
-      const generatedFiles = {
-        mermaid: tempMmdFile
-      };
+      const generatedFiles = {};
 
       if (fs.existsSync(outputPngFile)) {
         generatedFiles.png = outputPngFile;

@@ -1,40 +1,27 @@
-import { Moon, Sun, Heart, Zap } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
 
 const Footer = ({ darkMode, toggleDarkMode }) => {
   return (
-    <footer className="glass-dark border-t border-white/10 mt-16 relative z-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex flex-col sm:flex-row justify-between items-center space-y-4 sm:space-y-0">
+    <footer className="border-t border-line bg-surface mt-auto">
+      <div className="max-w-[90rem] mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div className="flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-ink-muted">
+          <div className="flex items-center gap-2">
+            <span className="font-medium text-ink">CoPilotX</span>
+            <span>·</span>
+            <span>Executive Strategy Workspace</span>
+          </div>
 
-          
-          <div className="flex items-center space-x-4">
-            <div className="text-xs text-gray-500">
-              Smart Tools for Smarter Founders
-            </div>
+          <div className="flex items-center gap-3">
+            <span>© {new Date().getFullYear()}</span>
             <button
+              type="button"
               onClick={toggleDarkMode}
-              className="btn-futuristic flex items-center px-4 py-2 text-sm font-medium text-white/80 hover:text-white rounded-lg transition-all duration-300 hover-glow-blue"
-              aria-label="Toggle theme"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[32px] rounded-app border border-line bg-surface text-ink-secondary hover:text-ink hover:bg-subtle transition-colors"
             >
-              {darkMode ? (
-                <>
-                  <Sun className="w-4 h-4 mr-2" />
-                  Light Mode
-                </>
-              ) : (
-                <>
-                  <Moon className="w-4 h-4 mr-2" />
-                  Dark Mode
-                </>
-              )}
+              {darkMode ? <Sun className="w-3.5 h-3.5" strokeWidth={1.75} /> : <Moon className="w-3.5 h-3.5" strokeWidth={1.75} />}
+              {darkMode ? 'Light' : 'Dark'}
             </button>
           </div>
-        </div>
-        
-        <div className="mt-6 pt-6 border-t border-white/10 text-center">
-          <p className="text-xs text-gray-500">
-            © 2024 CoPilotX. Transforming startup dreams into reality with AI-powered insights.
-          </p>
         </div>
       </div>
     </footer>

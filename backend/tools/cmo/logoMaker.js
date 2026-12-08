@@ -1,9 +1,7 @@
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
-import fetch from 'node-fetch';
-import sharp from 'sharp';
-import path from 'path';
-import fs from 'fs';
+import path from "path";
+import fs from "fs";
 
 // Logo maker tool schema
 const logoMakerSchema = z.object({

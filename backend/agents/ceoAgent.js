@@ -2,10 +2,10 @@ import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 import { pptMakerTool } from "../tools/ceo/newPptMaker.js";
 import MessageBus from "../utills/MemoryBus.js";
 import MemoryManager from "./memory/MemoryManager.js";
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID as uuidv4 } from "node:crypto";
 
 import { createReactAgent } from "@langchain/langgraph/prebuilt";
-import {generateMermaidImageTool} from './tools/ceo/mermaid.js'
+import { generateMermaidImageTool } from "../tools/ceo/mermaid.js";
 // === GENERAL AGENT-TO-AGENT UTILS (can be shared between agents) ===
 const KNOWN_AGENTS = ["ceo", "cfo", "cmo", "cto"];
 function extractAgentRequests(userTask, selfAgent) {
@@ -24,9 +24,12 @@ function extractAgentRequests(userTask, selfAgent) {
   }
   return requests;
 }
-function waitForAgentReply(bus, replyChannel, agent, timeout = 30000) {
-  return new Promise((resolve, reject) => {
-    const handler = (msg) => {
+async function waitForAgentReply(bus, replyChannel, agent, timeout = 30000) {
+  let timerId;
+  let handler;
+  const replyPromise = new Promise((resolve, reject) => {
+    handler = (msg) => {
+      clearTimeout(timerId);
       console.log(
         `[AGENT-COMM] [CEO] Got reply from ${agent.toUpperCase()} on ${replyChannel}:`,
         msg
@@ -34,12 +37,13 @@ function waitForAgentReply(bus, replyChannel, agent, timeout = 30000) {
       bus.unsubscribe(replyChannel, handler);
       resolve(msg);
     };
-    bus.subscribe(replyChannel, handler);
-    setTimeout(() => {
+    timerId = setTimeout(() => {
       bus.unsubscribe(replyChannel, handler);
       reject(new Error(`Timeout waiting for ${agent.toUpperCase()} reply`));
     }, timeout);
   });
+  await bus.subscribe(replyChannel, handler);
+  return replyPromise;
 }
 
 // === AGENT INIT ===
@@ -59,7 +63,7 @@ try {
 
 const llm = new ChatGoogleGenerativeAI({
   apiKey: process.env.GOOGLE_API_KEY,
-  model: "models/gemini-2.0-flash",
+  model: "models/gemini-3.8-flash",
   temperature: 0,
 });
 
@@ -164,10 +168,11 @@ export async function runCEOAgent(userTask, pubSubOptions = {}) {
         `[AGENT-COMM] [CEO→${agent.toUpperCase()}] Sending:`,
         agentRequest
       );
-      bus.publish(`agent.${agent}.request`, agentRequest);
+      const replyPromise = waitForAgentReply(bus, replyChannel, agent, 30000);
+      await bus.publish(`agent.${agent}.request`, "AGENT_REQUEST", agentRequest);
 
       try {
-        const reply = await waitForAgentReply(bus, replyChannel, agent, 30000);
+        const reply = await replyPromise;
         interAgentResponses[agent] =
           reply.output || reply.data?.output || JSON.stringify(reply);
         console.log(

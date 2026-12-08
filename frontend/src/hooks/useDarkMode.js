@@ -5,7 +5,11 @@ const useDarkMode = () => {
     // Check if user has a preference in localStorage
     const savedMode = localStorage.getItem('darkMode');
     if (savedMode !== null) {
-      return JSON.parse(savedMode);
+      try {
+        return JSON.parse(savedMode);
+      } catch {
+        // Ignore malformed localStorage value and fall back to system preference
+      }
     }
     // Otherwise, check system preference
     return window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -13,12 +17,13 @@ const useDarkMode = () => {
 
   useEffect(() => {
     const root = window.document.documentElement;
+    window.document.body.classList.remove('dark');
     if (darkMode) {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
     }
-    
+
     // Save preference to localStorage
     localStorage.setItem('darkMode', JSON.stringify(darkMode));
   }, [darkMode]);

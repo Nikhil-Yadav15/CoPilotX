@@ -1,143 +1,122 @@
-import { Calendar, MapPin, Users, Target, Zap, TrendingUp } from 'lucide-react';
+import { CheckCircle2, Circle, History, Briefcase, Cpu, Megaphone, Landmark } from 'lucide-react';
 
-const Sidebar = ({ darkMode = true }) => {
+const ROLE_ITEMS = [
+  { key: 'CEO', label: 'CEO', scope: 'Vision & GTM', icon: Briefcase },
+  { key: 'CTO', label: 'CTO', scope: 'Architecture & MVP', icon: Cpu },
+  { key: 'CMO', label: 'CMO', scope: 'Positioning & Growth', icon: Megaphone },
+  { key: 'CFO', label: 'CFO', scope: 'Unit Economics', icon: Landmark },
+];
+
+const Sidebar = ({
+  responses = {},
+  loadingStates = {},
+  history = [],
+  activeTab = 'ALL',
+  onSelectHistory,
+  onSelectAgent,
+}) => {
+  const completedCount = ROLE_ITEMS.filter((r) => Boolean(responses[r.key])).length;
+
   return (
-    <div className={`rounded-2xl p-6 sticky top-24 card-popup hover-glow-purple transition-all duration-300 ${
-      darkMode 
-        ? 'glass-card' 
-        : 'bg-white/70 backdrop-blur-md border border-gray-200/50 shadow-lg'
-    }`}>
-      <div className="flex items-center mb-6">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-neon-purple to-neon-pink flex items-center justify-center neon-purple mr-3 scale-hover transition-all duration-300">
-          <Calendar className="w-5 h-5 text-white" />
+    <aside aria-label="Workspace sidebar" className="space-y-6 lg:sticky lg:top-20">
+      {/* Executive Coverage */}
+      <section className="rounded-panel border border-line bg-surface p-4">
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-xs font-semibold uppercase tracking-[0.06em] text-ink-secondary">
+            Brief Coverage
+          </h2>
+          <span className="text-xs font-mono tabular-nums text-ink-muted">
+            {completedCount}/4
+          </span>
         </div>
-        <div>
-          <h3 className={`text-lg font-display font-semibold ${
-            darkMode ? 'text-white' : 'text-gray-900'
-          }`}>
-            Startup Timeline
-          </h3>
-          <p className={`text-xs ${
-            darkMode ? 'text-gray-400' : 'text-gray-600'
-          }`}>Canvas View</p>
+
+        <div className="w-full h-1 rounded-full bg-subtle overflow-hidden mb-3">
+          <div
+            className="h-full bg-brand transition-all duration-300"
+            style={{ width: `${(completedCount / 4) * 100}%` }}
+          />
         </div>
-      </div>
-      
-      <div className={`text-sm text-neon-blue mb-6 flex items-center ${
-        darkMode ? '' : 'text-blue-600'
-      }`}>
-        <Zap className="w-4 h-4 mr-2" />
-        <span>Coming Soon</span>
-      </div>
-      
-      <div className="space-y-4">
-        <div className={`rounded-xl p-4 border border-green-500/20 hover:border-green-500/40 transition-all duration-300 popup-hover ${
-          darkMode ? 'glass-dark' : 'bg-green-50/80 backdrop-blur-sm'
-        }`}>
-          <div className="flex items-center mb-3">
-            <div className={`w-8 h-8 rounded-lg flex items-center justify-center mr-3 scale-hover transition-all duration-300 ${
-              darkMode ? 'bg-green-500/20' : 'bg-green-200'
-            }`}>
-              <Target className={`w-4 h-4 ${
-                darkMode ? 'text-green-400' : 'text-green-600'
-              }`} />
-            </div>
-            <span className={`text-sm font-medium ${
-              darkMode ? 'text-white' : 'text-gray-900'
-            }`}>
-              Phase 1: Ideation
-            </span>
-          </div>
-          <p className={`text-xs leading-relaxed ${
-            darkMode ? 'text-gray-400' : 'text-gray-600'
-          }`}>
-            Define concept and validate market fit
+
+        <div className="space-y-1">
+          {ROLE_ITEMS.map(({ key, label, scope, icon: Icon }) => {
+            const isLoading = Boolean(loadingStates[key]);
+            const isReady = Boolean(responses[key]) && !isLoading;
+            const isSelected = activeTab === key;
+
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => onSelectAgent?.(key)}
+                className={`w-full flex items-center justify-between px-2.5 py-2 min-h-[44px] rounded-app text-left transition-colors ${
+                  isSelected
+                    ? 'bg-brand-tint text-brand-text'
+                    : 'hover:bg-subtle text-ink'
+                }`}
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Icon
+                    className={`w-4 h-4 shrink-0 ${
+                      isSelected ? 'text-brand-text' : 'text-ink-secondary'
+                    }`}
+                    strokeWidth={1.75}
+                  />
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium leading-tight">{label}</div>
+                    <div className="text-xs text-ink-muted truncate">{scope}</div>
+                  </div>
+                </div>
+
+                {isLoading ? (
+                  <span className="subtle-spinner w-4 h-4 shrink-0" />
+                ) : isReady ? (
+                  <CheckCircle2 className="w-4 h-4 text-brand shrink-0" strokeWidth={1.75} />
+                ) : (
+                  <Circle className="w-3.5 h-3.5 text-line-strong shrink-0" strokeWidth={1.75} />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Saved Pitches */}
+      <section className="rounded-panel border border-line bg-surface p-4">
+        <div className="flex items-center gap-2 mb-3">
+          <History className="w-4 h-4 text-ink-secondary" strokeWidth={1.75} />
+          <h2 className="text-xs font-semibold uppercase tracking-[0.06em] text-ink-secondary">
+            Recent Pitches
+          </h2>
+        </div>
+
+        {history.length === 0 ? (
+          <p className="text-xs text-ink-muted leading-relaxed">
+            Analyzed concepts are saved here so you can compare or revisit them later.
           </p>
-          <div className={`mt-3 w-full rounded-full h-2 ${
-            darkMode ? 'bg-gray-700' : 'bg-gray-200'
-          }`}>
-            <div className="bg-gradient-to-r from-green-400 to-green-500 h-2 rounded-full w-3/4 transition-all duration-500"></div>
+        ) : (
+          <div className="space-y-1.5 max-h-64 overflow-y-auto overscroll-contain">
+            {history.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onSelectHistory?.(item)}
+                className="w-full text-left px-2.5 py-2 min-h-[44px] rounded-app border border-transparent hover:border-line hover:bg-subtle transition-colors"
+              >
+                <p className="text-xs font-medium text-ink line-clamp-2 leading-snug">
+                  {item.idea}
+                </p>
+                <span className="text-[11px] font-mono tabular-nums text-ink-muted mt-1 block">
+                  {new Date(item.createdAt).toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                </span>
+              </button>
+            ))}
           </div>
-        </div>
-        
-        <div className={`rounded-xl p-4 opacity-60 hover:opacity-80 transition-all duration-300 popup-hover ${
-          darkMode ? 'glass-dark' : 'bg-blue-50/80 backdrop-blur-sm'
-        }`}>
-          <div className="flex items-center mb-3">
-            <div className={`w-8 h-8 rounded-lg flex items-center justify-center mr-3 scale-hover transition-all duration-300 ${
-              darkMode ? 'bg-blue-500/20' : 'bg-blue-200'
-            }`}>
-              <Users className={`w-4 h-4 ${
-                darkMode ? 'text-blue-400' : 'text-blue-600'
-              }`} />
-            </div>
-            <span className={`text-sm font-medium ${
-              darkMode ? 'text-white' : 'text-gray-900'
-            }`}>
-              Phase 2: Team Building
-            </span>
-          </div>
-          <p className={`text-xs leading-relaxed ${
-            darkMode ? 'text-gray-400' : 'text-gray-600'
-          }`}>
-            Assemble core team and advisors
-          </p>
-          <div className={`mt-3 w-full rounded-full h-2 ${
-            darkMode ? 'bg-gray-700' : 'bg-gray-200'
-          }`}>
-            <div className="bg-gradient-to-r from-blue-400 to-blue-500 h-2 rounded-full w-1/4 transition-all duration-500"></div>
-          </div>
-        </div>
-        
-        <div className={`rounded-xl p-4 opacity-40 hover:opacity-60 transition-all duration-300 popup-hover ${
-          darkMode ? 'glass-dark' : 'bg-purple-50/80 backdrop-blur-sm'
-        }`}>
-          <div className="flex items-center mb-3">
-            <div className={`w-8 h-8 rounded-lg flex items-center justify-center mr-3 scale-hover transition-all duration-300 ${
-              darkMode ? 'bg-purple-500/20' : 'bg-purple-200'
-            }`}>
-              <MapPin className={`w-4 h-4 ${
-                darkMode ? 'text-purple-400' : 'text-purple-600'
-              }`} />
-            </div>
-            <span className={`text-sm font-medium ${
-              darkMode ? 'text-white' : 'text-gray-900'
-            }`}>
-              Phase 3: MVP Development
-            </span>
-          </div>
-          <p className={`text-xs leading-relaxed ${
-            darkMode ? 'text-gray-400' : 'text-gray-600'
-          }`}>
-            Build and test minimum viable product
-          </p>
-          <div className={`mt-3 w-full rounded-full h-2 ${
-            darkMode ? 'bg-gray-700' : 'bg-gray-200'
-          }`}>
-            <div className="bg-gradient-to-r from-purple-400 to-purple-500 h-2 rounded-full w-0 transition-all duration-500"></div>
-          </div>
-        </div>
-      </div>
-      
-      <div className={`mt-8 rounded-xl p-4 border border-neon-blue/20 popup-hover transition-all duration-300 ${
-        darkMode ? 'glass-dark' : 'bg-blue-50/80 backdrop-blur-sm'
-      }`}>
-        <div className="flex items-center mb-3">
-          <TrendingUp className={`w-5 h-5 mr-2 ${
-            darkMode ? 'text-neon-blue' : 'text-blue-600'
-          }`} />
-          <span className={`text-sm font-medium ${
-            darkMode ? 'text-white' : 'text-gray-900'
-          }`}>Pro Tip</span>
-        </div>
-        <p className={`text-xs leading-relaxed ${
-          darkMode ? 'text-gray-400' : 'text-gray-600'
-        }`}>
-          Visual roadmap and milestone tracking will be available in the next update. 
-          Get ready for an interactive startup journey!
-        </p>
-      </div>
-    </div>
+        )}
+      </section>
+    </aside>
   );
 };
 

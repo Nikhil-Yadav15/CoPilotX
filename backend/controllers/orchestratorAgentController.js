@@ -4,7 +4,7 @@ import { orchestrateParallel } from "../agents/orchestratorAgent.js";
  * POST /api/orchestrate { task: string }
  */
 export async function handleOrchestratorRequest(req, res) {
-  const { task } = req.body;
+  const { task } = req.body || {};
   if (!task) return res.status(400).json({ error: "No task provided" });
 
   try {

@@ -1,16 +1,54 @@
-import { useState } from 'react';
-import { X, Settings, Moon, Sun, Zap, Bell, Download, Trash2, RefreshCw } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { X, Download, Trash2, AlertTriangle } from 'lucide-react';
 
-const SettingsModal = ({ isOpen, onClose, darkMode, toggleDarkMode }) => {
-  const [notifications, setNotifications] = useState(true);
-  const [autoSave, setAutoSave] = useState(true);
-  const [analyticsLevel, setAnalyticsLevel] = useState('detailed');
+const SettingsModal = ({ isOpen, onClose, darkMode, toggleDarkMode, onNotify }) => {
+  const [notifications, setNotifications] = useState(() => {
+    const saved = localStorage.getItem('copilotx_notifications');
+    return saved !== null ? saved === 'true' : true;
+  });
+  const [autoSave, setAutoSave] = useState(() => {
+    const saved = localStorage.getItem('copilotx_autoSave');
+    return saved !== null ? saved === 'true' : true;
+  });
+  const [analyticsLevel, setAnalyticsLevel] = useState(() => {
+    return localStorage.getItem('copilotx_analyticsLevel') || 'detailed';
+  });
+  const [confirmClear, setConfirmClear] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem('copilotx_notifications', String(notifications));
+  }, [notifications]);
+
+  useEffect(() => {
+    localStorage.setItem('copilotx_autoSave', String(autoSave));
+  }, [autoSave]);
+
+  useEffect(() => {
+    localStorage.setItem('copilotx_analyticsLevel', analyticsLevel);
+  }, [analyticsLevel]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setConfirmClear(false);
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
 
   const handleClearData = () => {
-    if (window.confirm('Are you sure you want to clear all saved data? This action cannot be undone.')) {
-      localStorage.clear();
-      window.location.reload();
+    if (!confirmClear) {
+      setConfirmClear(true);
+      return;
     }
+    localStorage.clear();
+    onNotify?.('Local workspace data cleared.', 'info');
+    setTimeout(() => window.location.reload(), 400);
   };
 
   const handleExportData = () => {
@@ -19,11 +57,11 @@ const SettingsModal = ({ isOpen, onClose, darkMode, toggleDarkMode }) => {
         darkMode,
         notifications,
         autoSave,
-        analyticsLevel
+        analyticsLevel,
       },
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
-    
+
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -33,199 +71,134 @@ const SettingsModal = ({ isOpen, onClose, darkMode, toggleDarkMode }) => {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+    onNotify?.('Settings exported.', 'success');
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div 
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-        onClick={onClose}
-      ></div>
-      
-      {/* Modal */}
-      <div className={`relative w-full max-w-2xl rounded-2xl p-8 card-popup transition-all duration-300 max-h-[90vh] overflow-y-auto ${
-        darkMode 
-          ? 'glass-card' 
-          : 'bg-white/90 backdrop-blur-md border border-gray-200/50 shadow-xl'
-      }`}>
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-neon-purple to-neon-pink flex items-center justify-center neon-purple mr-4 scale-hover transition-all duration-300">
-              <Settings className="w-6 h-6 text-white" />
-            </div>
-            <div>
-              <h2 className={`text-2xl font-display font-semibold ${
-                darkMode ? 'text-white' : 'text-gray-900'
-              }`}>
-                Settings
-              </h2>
-              <p className={`text-sm ${
-                darkMode ? 'text-gray-400' : 'text-gray-600'
-              }`}>
-                Customize your CoPilotX experience
-              </p>
-            </div>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+    >
+      <div
+        className="absolute inset-0 bg-black/50 backdrop-blur-xs"
+        onClick={() => {
+          setConfirmClear(false);
+          onClose();
+        }}
+      />
+
+      <div className="relative w-full max-w-lg rounded-panel border border-line bg-elevated p-5 sm:p-6 shadow-xl max-h-[90dvh] overflow-y-auto overscroll-contain">
+        <div className="flex items-start justify-between gap-4 mb-5">
+          <div>
+            <h2 id="settings-title" className="text-lg font-semibold tracking-tight text-ink">
+              Workspace settings
+            </h2>
+            <p className="text-sm text-ink-secondary">
+              Preferences are stored locally in your browser.
+            </p>
           </div>
-          
+
           <button
-            onClick={onClose}
-            className={`p-2 rounded-lg transition-all duration-300 popup-hover ${
-              darkMode 
-                ? 'glass text-white/70 hover:text-white hover:bg-white/10' 
-                : 'bg-white/50 text-gray-600 hover:text-gray-900 hover:bg-white/80'
-            }`}
+            type="button"
+            onClick={() => {
+              setConfirmClear(false);
+              onClose();
+            }}
+            aria-label="Close settings"
+            className="p-2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-app border border-line bg-surface text-ink-secondary hover:text-ink hover:bg-subtle transition-colors"
           >
-            <X className="w-6 h-6" />
+            <X className="w-4 h-4" strokeWidth={1.75} />
           </button>
         </div>
 
-        {/* Settings Sections */}
-        <div className="space-y-8">
-          {/* Appearance */}
-          <div className={`rounded-xl p-6 transition-all duration-300 popup-hover ${
-            darkMode ? 'glass-dark' : 'bg-white/50 backdrop-blur-sm border border-gray-200/30'
-          }`}>
-            <h3 className={`text-lg font-display font-semibold mb-4 flex items-center ${
-              darkMode ? 'text-white' : 'text-gray-900'
-            }`}>
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-r from-neon-blue to-neon-cyan flex items-center justify-center mr-3 scale-hover transition-all duration-300">
-                {darkMode ? <Moon className="w-4 h-4 text-white" /> : <Sun className="w-4 h-4 text-white" />}
-              </div>
-              Appearance
-            </h3>
-            
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <label className={`text-sm font-medium ${
-                    darkMode ? 'text-white' : 'text-gray-900'
-                  }`}>
-                    Theme Mode
-                  </label>
-                  <p className={`text-xs ${
-                    darkMode ? 'text-gray-400' : 'text-gray-600'
-                  }`}>
-                    Choose between light and dark themes
-                  </p>
-                </div>
-                <button
-                  onClick={toggleDarkMode}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-neon-blue focus:ring-offset-2 ${
-                    darkMode ? 'bg-neon-blue' : 'bg-gray-300'
-                  } ${darkMode ? 'focus:ring-offset-gray-900' : 'focus:ring-offset-white'}`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform duration-300 ${
-                      darkMode ? 'translate-x-6' : 'translate-x-1'
-                    }`}
-                  />
-                </button>
+        <div className="space-y-4">
+          {/* Theme */}
+          <div className="rounded-app border border-line bg-surface p-4 flex items-center justify-between gap-4">
+            <div>
+              <div className="text-sm font-medium text-ink">Dark appearance</div>
+              <div className="text-xs text-ink-secondary">
+                Toggle between light paper and dark workspace surfaces
               </div>
             </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={darkMode}
+              onClick={toggleDarkMode}
+              className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                darkMode ? 'bg-brand' : 'bg-line-strong'
+              }`}
+            >
+              <span
+                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                  darkMode ? 'translate-x-6' : 'translate-x-1'
+                }`}
+              />
+            </button>
           </div>
 
-          {/* AI Analysis */}
-          <div className={`rounded-xl p-6 transition-all duration-300 popup-hover ${
-            darkMode ? 'glass-dark' : 'bg-white/50 backdrop-blur-sm border border-gray-200/30'
-          }`}>
-            <h3 className={`text-lg font-display font-semibold mb-4 flex items-center ${
-              darkMode ? 'text-white' : 'text-gray-900'
-            }`}>
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-r from-neon-green to-neon-cyan flex items-center justify-center mr-3 scale-hover transition-all duration-300">
-                <Zap className="w-4 h-4 text-white" />
-              </div>
-              AI Analysis
-            </h3>
-            
-            <div className="space-y-4">
-              <div>
-                <label className={`text-sm font-medium block mb-2 ${
-                  darkMode ? 'text-white' : 'text-gray-900'
-                }`}>
-                  Analysis Detail Level
-                </label>
-                <select
-                  value={analyticsLevel}
-                  onChange={(e) => setAnalyticsLevel(e.target.value)}
-                  className={`w-full px-4 py-2 rounded-lg focus:ring-2 focus:ring-neon-blue focus:border-transparent transition-all duration-300 ${
-                    darkMode 
-                      ? 'glass-dark text-white' 
-                      : 'bg-white/80 backdrop-blur-sm border border-gray-200 text-gray-900'
-                  }`}
-                >
-                  <option value="basic">Basic Analysis</option>
-                  <option value="detailed">Detailed Analysis</option>
-                  <option value="comprehensive">Comprehensive Analysis</option>
-                </select>
-              </div>
-              
-              <div className="flex items-center justify-between">
-                <div>
-                  <label className={`text-sm font-medium ${
-                    darkMode ? 'text-white' : 'text-gray-900'
-                  }`}>
-                    Auto-save Responses
-                  </label>
-                  <p className={`text-xs ${
-                    darkMode ? 'text-gray-400' : 'text-gray-600'
-                  }`}>
-                    Automatically save AI responses locally
-                  </p>
-                </div>
-                <button
-                  onClick={() => setAutoSave(!autoSave)}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-neon-blue focus:ring-offset-2 ${
-                    autoSave ? 'bg-neon-green' : 'bg-gray-300'
-                  } ${darkMode ? 'focus:ring-offset-gray-900' : 'focus:ring-offset-white'}`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform duration-300 ${
-                      autoSave ? 'translate-x-6' : 'translate-x-1'
-                    }`}
-                  />
-                </button>
-              </div>
+          {/* Analysis options */}
+          <div className="rounded-app border border-line bg-surface p-4 space-y-4">
+            <div>
+              <label htmlFor="detail-level" className="text-sm font-medium text-ink block mb-1.5">
+                Brief depth
+              </label>
+              <select
+                id="detail-level"
+                value={analyticsLevel}
+                onChange={(e) => setAnalyticsLevel(e.target.value)}
+                className="w-full px-3 py-2 min-h-[40px] rounded-app border border-line bg-canvas text-sm text-ink focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+              >
+                <option value="basic">Concise summary</option>
+                <option value="detailed">Standard executive brief</option>
+                <option value="comprehensive">Comprehensive deep-dive</option>
+              </select>
             </div>
-          </div>
 
-          {/* Notifications */}
-          <div className={`rounded-xl p-6 transition-all duration-300 popup-hover ${
-            darkMode ? 'glass-dark' : 'bg-white/50 backdrop-blur-sm border border-gray-200/30'
-          }`}>
-            <h3 className={`text-lg font-display font-semibold mb-4 flex items-center ${
-              darkMode ? 'text-white' : 'text-gray-900'
-            }`}>
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-r from-neon-pink to-neon-purple flex items-center justify-center mr-3 scale-hover transition-all duration-300">
-                <Bell className="w-4 h-4 text-white" />
-              </div>
-              Notifications
-            </h3>
-            
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-4 pt-1">
               <div>
-                <label className={`text-sm font-medium ${
-                  darkMode ? 'text-white' : 'text-gray-900'
-                }`}>
-                  Browser Notifications
-                </label>
-                <p className={`text-xs ${
-                  darkMode ? 'text-gray-400' : 'text-gray-600'
-                }`}>
-                  Get notified when analysis is complete
-                </p>
+                <div className="text-sm font-medium text-ink">Save pitch history</div>
+                <div className="text-xs text-ink-secondary">
+                  Keep recent analyses accessible in the sidebar
+                </div>
               </div>
               <button
-                onClick={() => setNotifications(!notifications)}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-neon-blue focus:ring-offset-2 ${
-                  notifications ? 'bg-neon-pink' : 'bg-gray-300'
-                } ${darkMode ? 'focus:ring-offset-gray-900' : 'focus:ring-offset-white'}`}
+                type="button"
+                role="switch"
+                aria-checked={autoSave}
+                onClick={() => setAutoSave(!autoSave)}
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                  autoSave ? 'bg-brand' : 'bg-line-strong'
+                }`}
               >
                 <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform duration-300 ${
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                    autoSave ? 'translate-x-6' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between gap-4 pt-1">
+              <div>
+                <div className="text-sm font-medium text-ink">Status notifications</div>
+                <div className="text-xs text-ink-secondary">
+                  Show toast confirmations for completed briefs and exports
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={notifications}
+                onClick={() => setNotifications(!notifications)}
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                  notifications ? 'bg-brand' : 'bg-line-strong'
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
                     notifications ? 'translate-x-6' : 'translate-x-1'
                   }`}
                 />
@@ -233,56 +206,34 @@ const SettingsModal = ({ isOpen, onClose, darkMode, toggleDarkMode }) => {
             </div>
           </div>
 
-          {/* Data Management */}
-          <div className={`rounded-xl p-6 transition-all duration-300 popup-hover ${
-            darkMode ? 'glass-dark' : 'bg-white/50 backdrop-blur-sm border border-gray-200/30'
-          }`}>
-            <h3 className={`text-lg font-display font-semibold mb-4 flex items-center ${
-              darkMode ? 'text-white' : 'text-gray-900'
-            }`}>
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-r from-neon-purple to-neon-blue flex items-center justify-center mr-3 scale-hover transition-all duration-300">
-                <Download className="w-4 h-4 text-white" />
-              </div>
-              Data Management
-            </h3>
-            
-            <div className="space-y-4">
-              <button
-                onClick={handleExportData}
-                className={`w-full btn-futuristic flex items-center justify-center px-4 py-3 rounded-lg transition-all duration-300 scale-hover hover-glow-blue ${
-                  darkMode 
-                    ? 'text-white/90 hover:text-white' 
-                    : 'text-gray-700 hover:text-gray-900 bg-white/50 hover:bg-white/80'
-                }`}
-              >
-                <Download className="w-4 h-4 mr-2" />
-                Export Settings
-              </button>
-              
-              <button
-                onClick={handleClearData}
-                className={`w-full btn-futuristic flex items-center justify-center px-4 py-3 rounded-lg transition-all duration-300 scale-hover hover-glow-pink border-red-500/30 hover:border-red-500/60 ${
-                  darkMode 
-                    ? 'text-red-400 hover:text-red-300' 
-                    : 'text-red-600 hover:text-red-700 bg-red-50/50 hover:bg-red-50/80'
-                }`}
-              >
-                <Trash2 className="w-4 h-4 mr-2" />
-                Clear All Data
-              </button>
-            </div>
-          </div>
-        </div>
+          {/* Data actions */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={handleExportData}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-app border border-line bg-surface text-sm font-medium text-ink hover:bg-subtle transition-colors"
+            >
+              <Download className="w-4 h-4 text-ink-secondary" strokeWidth={1.75} />
+              Export settings
+            </button>
 
-        {/* Footer */}
-        <div className={`mt-8 pt-6 border-t text-center ${
-          darkMode ? 'border-white/10' : 'border-gray-200/50'
-        }`}>
-          <p className={`text-xs ${
-            darkMode ? 'text-gray-500' : 'text-gray-400'
-          }`}>
-            CoPilotX v1.0.0 • Settings are saved automatically
-          </p>
+            <button
+              type="button"
+              onClick={handleClearData}
+              className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-app border text-sm font-medium transition-colors ${
+                confirmClear
+                  ? 'border-rose-600 bg-rose-600 text-white hover:bg-rose-700'
+                  : 'border-line bg-surface text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30'
+              }`}
+            >
+              {confirmClear ? (
+                <AlertTriangle className="w-4 h-4" strokeWidth={1.75} />
+              ) : (
+                <Trash2 className="w-4 h-4" strokeWidth={1.75} />
+              )}
+              {confirmClear ? 'Confirm clear all' : 'Clear local data'}
+            </button>
+          </div>
         </div>
       </div>
     </div>

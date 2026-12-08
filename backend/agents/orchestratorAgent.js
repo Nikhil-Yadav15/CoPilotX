@@ -3,7 +3,7 @@ import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 
 const llm = new ChatGoogleGenerativeAI({
   apiKey: process.env.GOOGLE_API_KEY,
-  model: "models/gemini-2.0-flash",
+  model: "models/gemini-3.8-flash",
   temperature: 0,
 });
 
@@ -31,7 +31,16 @@ User request: "${userTask}"
   const response = await llm.invoke(systemPrompt);
   let subtasks = [];
   try {
-    subtasks = JSON.parse(response.output || response);
+    const rawText = typeof response?.content === "string"
+      ? response.content
+      : Array.isArray(response?.content)
+        ? response.content.map((part) => part?.text || "").join("")
+        : String(response?.output ?? response ?? "");
+    const cleanedJson = rawText
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/i, "")
+      .trim();
+    subtasks = JSON.parse(cleanedJson);
   } catch (e) {
     subtasks = [
       {
@@ -56,48 +65,55 @@ User request: "${userTask}"
 }
 
 // Step 2: Parallel orchestrator function
+const sharedBus = new MessageBus("orchestrator");
+
 export async function orchestrateParallel(
   userTask,
   sessionId = "default",
   timeoutMs = 90000
 ) {
-  const bus = new MessageBus("orchestrator");
   const results = {};
 
   // Step 1: Get subtasks
   const subtasks = await planWithGemini(userTask);
 
   // Step 2: Fire off all agent tasks in parallel and await their responses
-  const agentPromises = subtasks.map(({ agent, subtask }) => {
+  const agentPromises = subtasks.map(async ({ agent, subtask }) => {
     const replyChannel = `orchestrator.${agent}.reply.${Date.now()}.${Math.random()
       .toString(36)
       .slice(2)}`;
 
-    // Promise that resolves when agent replies or rejects on timeout
-    const p = new Promise(async (resolve, reject) => {
-      const handler = (msg) => {
-        bus.unsubscribe(replyChannel, handler);
-        resolve(msg);
-      };
-      await bus.subscribe(replyChannel, handler);
-      setTimeout(() => {
-        bus.unsubscribe(replyChannel, handler);
-        reject(new Error(`${agent} response timeout`));
-      }, timeoutMs);
-    });
+    let timerId;
+    let handler;
 
-    // Publish the subtask to the agent
-    bus.publish(`agent.${agent}.task`, `${agent.toUpperCase()}_TASK`, {
-      userTask: subtask,
-      sessionId,
-      replyChannel,
-    });
+    try {
+      const responsePromise = new Promise((resolve, reject) => {
+        handler = (msg) => {
+          clearTimeout(timerId);
+          sharedBus.unsubscribe(replyChannel, handler);
+          resolve(msg);
+        };
+        timerId = setTimeout(() => {
+          sharedBus.unsubscribe(replyChannel, handler);
+          reject(new Error(`${agent} response timeout`));
+        }, timeoutMs);
+      });
 
-    // Save the result under the agent's name, handling errors
-    return p.then(
-      (result) => (results[agent] = result),
-      (err) => (results[agent] = { error: err.message })
-    );
+      await sharedBus.subscribe(replyChannel, handler);
+      await sharedBus.publish(`agent.${agent}.task`, `${agent.toUpperCase()}_TASK`, {
+        userTask: subtask,
+        sessionId,
+        replyChannel,
+      });
+
+      results[agent] = await responsePromise;
+    } catch (err) {
+      clearTimeout(timerId);
+      if (handler) {
+        await sharedBus.unsubscribe(replyChannel, handler);
+      }
+      results[agent] = { error: err.message };
+    }
   });
 
   await Promise.all(agentPromises);

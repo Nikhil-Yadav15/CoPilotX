@@ -1,11 +1,11 @@
-import { Tool } from "langchain/tools";
+import { DynamicTool } from "@langchain/core/tools";
 
 /**
  * Tool: generate_readme
  * Usage: Generate a markdown README file for a project
  * Input: JSON string with `projectName` and `description`
  */
-export const generateReadmeTool = new Tool({
+export const generateReadmeTool = new DynamicTool({
   name: "generate_readme",
   description:
     "Generate a professional README.md from a project name and short description. Input should be a JSON string like: { projectName, description }",
