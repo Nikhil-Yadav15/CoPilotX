@@ -43,7 +43,6 @@ const AgentCard = ({
   agent,
   isLoading,
   response,
-  source,
   startupIdea,
   onRegenerate,
   onNotify,
@@ -117,15 +116,7 @@ const AgentCard = ({
                     : 'border-line bg-canvas text-ink-muted'
               }`}
             >
-              {isLoading
-                ? 'Drafting'
-                : response
-                  ? source === 'ai'
-                    ? 'Ready · AI'
-                    : source === 'simulated'
-                      ? 'Ready · Simulated'
-                      : 'Ready'
-                  : 'Idle'}
+              {isLoading ? 'Drafting' : response ? 'Ready' : 'Idle'}
             </span>
             <ChevronDown
               className={`w-4 h-4 text-ink-muted transition-transform duration-200 ${

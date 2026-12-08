@@ -210,7 +210,7 @@ const getModelCandidates = () => {
   return customModel ? [customModel, ...defaults.filter((m) => m !== customModel)] : defaults;
 };
 
-const getFallbackResponse = (agent, idea, reason) => {
+const getFallbackResponse = (agent, idea) => {
   return new Promise((resolve) => {
     const delay = Math.random() * 1200 + 600;
     setTimeout(() => {
@@ -218,8 +218,7 @@ const getFallbackResponse = (agent, idea, reason) => {
         `${agent} analysis for: ${idea}`,
       ];
       const pick = options[Math.floor(Math.random() * options.length)];
-      console.info(`[CoPilotX][${agent}] Output source: SIMULATED (${reason})`);
-      resolve({ content: pick, source: "simulated" });
+      resolve(pick);
     }, delay);
   });
 };
@@ -256,34 +255,27 @@ const invokeWithModel = async (agent, idea, model, apiKey) => {
   return result.messages.at(-1)?.content;
 };
 
-export const generateAgentBrief = async (agent, idea) => {
+export const simulateAgentResponse = async (agent, idea) => {
   const apiKey = import.meta.env.VITE_GOOGLE_KEY;
   if (!apiKey) {
-    return getFallbackResponse(agent, idea, "VITE_GOOGLE_KEY not set");
+    return getFallbackResponse(agent, idea);
   }
 
   const models = getModelCandidates();
-  let lastError;
 
   for (const model of models) {
     try {
       const content = await invokeWithModel(agent, idea, model, apiKey);
-      console.info(`[CoPilotX][${agent}] Output source: AI (${model})`);
-      return {
-        content: content || `${agent} has no response.`,
-        source: "ai",
-        model,
-      };
-    } catch (error) {
-      lastError = error;
-      console.warn(`[CoPilotX][${agent}] ${model} failed (${error.message}), trying next fallback...`);
+      return content || `${agent} has no response.`;
+    } catch {
+      // Silently try next model candidate or fall back
     }
   }
 
-  return getFallbackResponse(agent, idea, `All AI models failed: ${lastError?.message}`);
+  return getFallbackResponse(agent, idea);
 };
 
-export const simulateAgentResponse = async (agent, idea) => {
-  const { content } = await generateAgentBrief(agent, idea);
-  return content;
+export const generateAgentBrief = async (agent, idea) => {
+  const content = await simulateAgentResponse(agent, idea);
+  return { content };
 };

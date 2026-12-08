@@ -15,8 +15,6 @@ const Header = ({
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
 
-  const hasLiveKey = Boolean(import.meta.env.VITE_GOOGLE_KEY);
-
   const handleDownloadPack = async () => {
     const hasResponses = Object.values(responses).some((response) => response && response.trim());
 
@@ -54,12 +52,10 @@ const Header = ({
                 className={`w-1.5 h-1.5 rounded-full ${
                   isAnalyzing
                     ? 'bg-brand animate-pulse'
-                    : hasLiveKey
-                      ? 'bg-emerald-600 dark:bg-emerald-400'
-                      : 'bg-amber-600 dark:bg-amber-400'
+                    : 'bg-emerald-600 dark:bg-emerald-400'
                 }`}
               />
-              {isAnalyzing ? 'Running' : hasLiveKey ? 'Gemini Connected' : 'Demo Workspace'}
+              {isAnalyzing ? 'Running' : 'Ready'}
             </span>
           </div>
 

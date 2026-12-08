@@ -12,7 +12,6 @@ const TABS = [
 
 const AgentOutput = ({
   responses,
-  responseSources = {},
   loadingStates,
   startupIdea,
   activeTab,
@@ -115,7 +114,6 @@ const AgentOutput = ({
             agent={agent}
             isLoading={loadingStates[agent]}
             response={responses[agent]}
-            source={responseSources[agent]}
             startupIdea={startupIdea}
             forceExpanded={activeTab !== 'ALL'}
             onRegenerate={onRegenerate}

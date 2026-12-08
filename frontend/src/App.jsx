@@ -8,14 +8,13 @@ import NewIdeaModal from './components/NewIdeaModal';
 import SettingsModal from './components/SettingsModal';
 import ToastContainer from './components/Toast';
 import useDarkMode from './hooks/useDarkMode';
-import { generateAgentBrief } from './utils/agentSimulator';
+import { simulateAgentResponse } from './utils/agentSimulator';
 
 const HISTORY_KEY = 'copilotx_idea_history';
 
 function App() {
   const [darkMode, setDarkMode] = useDarkMode();
   const [responses, setResponses] = useState({});
-  const [responseSources, setResponseSources] = useState({});
   const [loadingStates, setLoadingStates] = useState({});
   const [currentStartupIdea, setCurrentStartupIdea] = useState('');
   const [activeTab, setActiveTab] = useState('ALL');
@@ -71,23 +70,17 @@ function App() {
     }, {});
     setLoadingStates(newLoadingStates);
     setResponses({});
-    setResponseSources({});
 
     const collected = {};
-    const collectedSources = {};
     const responsePromises = agents.map(async (agent) => {
       try {
-        const { content, source } = await generateAgentBrief(agent, idea);
-        collected[agent] = content;
-        collectedSources[agent] = source;
-        setResponses((prev) => ({ ...prev, [agent]: content }));
-        setResponseSources((prev) => ({ ...prev, [agent]: source }));
+        const response = await simulateAgentResponse(agent, idea);
+        collected[agent] = response;
+        setResponses((prev) => ({ ...prev, [agent]: response }));
       } catch {
         const fallbackMsg = `Unable to generate the ${agent} brief. Please retry.`;
         collected[agent] = fallbackMsg;
-        collectedSources[agent] = 'simulated';
         setResponses((prev) => ({ ...prev, [agent]: fallbackMsg }));
-        setResponseSources((prev) => ({ ...prev, [agent]: 'simulated' }));
       } finally {
         setLoadingStates((prev) => ({ ...prev, [agent]: false }));
       }
@@ -102,7 +95,6 @@ function App() {
           id: `${Date.now()}`,
           idea,
           responses: collected,
-          sources: collectedSources,
           createdAt: new Date().toISOString(),
         },
         ...prev.slice(0, 7),
@@ -115,12 +107,11 @@ function App() {
     setLoadingStates((prev) => ({ ...prev, [agent]: true }));
 
     try {
-      const { content, source } = await generateAgentBrief(
+      const response = await simulateAgentResponse(
         agent,
         currentStartupIdea || 'regenerated analysis'
       );
-      setResponses((prev) => ({ ...prev, [agent]: content }));
-      setResponseSources((prev) => ({ ...prev, [agent]: source }));
+      setResponses((prev) => ({ ...prev, [agent]: response }));
       notify(`${agent} brief updated.`, 'success');
     } catch {
       setResponses((prev) => ({
@@ -136,7 +127,6 @@ function App() {
   const handleSelectHistory = (item) => {
     setCurrentStartupIdea(item.idea);
     setResponses(item.responses || {});
-    setResponseSources(item.sources || {});
     setActiveTab('ALL');
     notify('Loaded pitch from history.', 'info');
   };
@@ -187,7 +177,6 @@ function App() {
 
             <AgentOutput
               responses={responses}
-              responseSources={responseSources}
               loadingStates={loadingStates}
               startupIdea={currentStartupIdea}
               activeTab={activeTab}
